@@ -22,13 +22,22 @@ Mod Settings Search is a mod for The Long Dark that adds a search to the MOD SET
 
 | Action | Keyboard / mouse | Controller |
 | --- | --- | --- |
-| Open the search | Click **SEARCH**, press Enter on the mod picker row, or press Ctrl+F (also works from the main menu, the pause menu and any OPTIONS tab, and takes you straight to MOD SETTINGS) | Press A on the mod picker row |
-| Filter the list | Press Tab or click the search box, then type (the popup opens with the list active, not the box) | - |
+| Open the search | Click **SEARCH**, press Enter on the mod picker row, or press CTRL+F (also works from the main menu, the pause menu and any OPTIONS tab, and takes you straight to MOD SETTINGS). Turn off CTRL+F OPENS SEARCH BOX if you only want CTRL+F to open MOD SETTINGS, without the popup | Press A on the mod picker row |
+| Filter the list | Press Tab or click the search box, then type (the popup opens with the list active, not the box, unless you turn on AUTO-FOCUS SEARCH BOX) | - |
 | Move through the list | Up/Down, Page Up/Page Down, mouse wheel, drag the scroll bar or click above/below it | D-pad / left stick |
 | Open the highlighted mod | Enter, or click a name | A |
 | Switch between the search box and the list | Tab | - |
-| Clear the search | Click the **X** in the search box | - |
+| Clear the search | Click the **X** in the search box, or press SHIFT+BACKSPACE while the box is focused | - |
 | Close the popup | Esc, or click outside it | B |
+
+## Settings
+
+In-game, open OPTIONS > MOD SETTINGS > MOD SETTINGS SEARCH:
+
+- **CTRL+F OPENS SEARCH BOX** (default on): CTRL+F takes you to OPTIONS > MOD SETTINGS and opens the search popup. Turn this off if you only want CTRL+F to open MOD SETTINGS, without the popup. The SEARCH button and Enter on the mod picker row still work either way.
+- **AUTO-FOCUS SEARCH BOX** (default off): when the search popup opens, the search box is focused so you can type right away. Leave this off if you want the list active first, and press Tab or click the box to type.
+
+These are saved by ModSettings in `UserData/ModSettingsSearch/ModSettingsSearch.json`, and a change applies the next time you press CTRL+F or open the search popup, with no restart.
 
 ## Requirements
 

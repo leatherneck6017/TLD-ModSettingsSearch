@@ -2,6 +2,20 @@
 
 All notable changes to **Mod Settings Search** will be documented in this file.
 
+## [1.0.1] - 29-Nov-26
+
+### Added
+
+- SHIFT+BACKSPACE clears the search box while it's focused, the same as clicking the **X**. The list goes back to unfiltered, and the box stays focused so you can keep typing.
+- A ModSettings page at OPTIONS > MOD SETTINGS > MOD SETTINGS SEARCH, with two toggles that apply without a restart:
+  - **CTRL+F OPENS SEARCH BOX** (default on): CTRL+F takes you to OPTIONS > MOD SETTINGS and opens the search popup. Turn this off if you only want CTRL+F to open MOD SETTINGS, without the popup. The SEARCH button and Enter on the mod picker row still work either way.
+  - **AUTO-FOCUS SEARCH BOX** (default off, matching the current list-first behavior): when the search popup opens, the search box is focused so you can type right away.
+
+### Changed
+
+- Opening OPTIONS > MOD SETTINGS is lighter. Only the SEARCH button is added there now; the popup itself is built the first time it's opened, a frame before it shows.
+- The list rows share one click and one hover handler instead of one each, the input box template is remembered between scenes, and clipped mod names are cached, so building, scrolling and typing do less work.
+
 ## [1.0.0] - 27-Nov-26
 
 ### Added

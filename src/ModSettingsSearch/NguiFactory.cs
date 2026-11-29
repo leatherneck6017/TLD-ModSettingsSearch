@@ -129,6 +129,20 @@ namespace ModSettingsSearch
                 new System.Action<GameObject, Vector2>((_, _) => onDrag()));
         }
 
+        internal static UIEventListener.VoidDelegate ClickDelegate(System.Action<GameObject> onClick) =>
+            DelegateSupport.ConvertDelegate<UIEventListener.VoidDelegate>(onClick);
+
+        internal static UIEventListener.BoolDelegate HoverDelegate(System.Action<GameObject, bool> onHover) =>
+            DelegateSupport.ConvertDelegate<UIEventListener.BoolDelegate>(onHover);
+
+        // for handlers already converted once and shared between objects
+        internal static void SetListener(GameObject go, UIEventListener.VoidDelegate onClick, UIEventListener.BoolDelegate onHover)
+        {
+            UIEventListener listener = go.GetComponent<UIEventListener>() ?? go.AddComponent<UIEventListener>();
+            listener.onClick = onClick;
+            listener.onHover = onHover;
+        }
+
         internal static UIEventListener AddListener(GameObject go, System.Action onClick, System.Action<bool> onHover)
         {
             UIEventListener listener = go.GetComponent<UIEventListener>() ?? go.AddComponent<UIEventListener>();
@@ -149,7 +163,9 @@ namespace ModSettingsSearch
         {
             clearButton = null;
 
-            UIInput template = FindTemplateInput();
+            if (templateInput == null)
+                templateInput = FindTemplateInput();
+            UIInput template = templateInput;
             GameObject clone;
             if (template != null)
             {
@@ -234,6 +250,9 @@ namespace ModSettingsSearch
             }
         }
 
+        // kept between scenes so the FindObjectsOfTypeAll scan only runs again if the template is unloaded
+        private static UIInput templateInput;
+
         internal static UIInput FindTemplateInput()
         {
             var inputs = Resources.FindObjectsOfTypeAll<UIInput>();
@@ -245,12 +264,13 @@ namespace ModSettingsSearch
                 if (input == null || input.name == "ModSettingsSearchInput")
                     continue;
 
-                string rootName = input.transform.root != null ? input.transform.root.name : "null";
-                if (input.label != null && (input.label.bitmapFont != null || input.label.trueTypeFont != null))
+                UILabel label = input.label;
+                if (label != null && (label.bitmapFont != null || label.trueTypeFont != null))
                 {
                     if (fallback == null)
                         fallback = input;
-                    if (rootName.Contains("Custom") || input.name.Contains("Input") || input.name.Contains("Code"))
+                    string name = input.name;
+                    if (name.Contains("Input") || name.Contains("Code") || input.transform.root.name.Contains("Custom"))
                         return input;
                 }
             }

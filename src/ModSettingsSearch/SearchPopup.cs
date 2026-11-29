@@ -23,6 +23,7 @@ namespace ModSettingsSearch
         private static GameObject root;
         private static GameObject searchButton;
         private static UISprite searchButtonBg;
+        private static UILabel font;
         private static UIInput input;
         private static GameObject clearButton;
         private static UILabel countLabel;
@@ -31,6 +32,8 @@ namespace ModSettingsSearch
         private static int popupHeight;
         private static readonly List<UIWidget> rowBgs = new();
         private static readonly List<UILabel> rowLabels = new();
+        // label.Wrap is slow, and the row width never changes, so each name is only clipped once
+        private static readonly Dictionary<string, string> clipped = new();
 
         private static List<string> allMods = new();
         private static readonly List<string> matches = new();
@@ -41,6 +44,7 @@ namespace ModSettingsSearch
         private static int tabShownFrame = -1;
         private static int blockUntilFrame = -1;
         private static bool focusNextFrame;
+        private static bool waitForQuietKeys;
         private static bool openRequested;
         private static float grabOffset;
 
@@ -81,8 +85,8 @@ namespace ModSettingsSearch
             if (tabShownFrame < 0)
                 tabShownFrame = Time.frameCount;
 
-            if (root == null)
-                Build();
+            if (searchButton == null)
+                BuildSearchButton();
 
             if (IsOpen)
                 UpdateOpen();
@@ -113,8 +117,14 @@ namespace ModSettingsSearch
 
         internal static void Open()
         {
+            // the popup is only built the first time it's needed, then shown on the next frame so
+            // the build and the first layout don't land on the same frame as the tab switch or each other
             if (root == null)
+            {
+                BuildPopup();
+                openRequested = true;
                 return;
+            }
 
             allMods = ModSettingsAccess.GetModNames(selector);
             root.SetActive(true);
@@ -123,7 +133,8 @@ namespace ModSettingsSearch
 
             input.value = string.Empty;
             lastQuery = null;
-            focusNextFrame = false;
+            focusNextFrame = Settings.AutoFocus;
+            waitForQuietKeys = Settings.AutoFocus;
             Refilter();
             GameAudioManager.PlayGUIButtonClick();
         }
@@ -136,6 +147,7 @@ namespace ModSettingsSearch
                 UICamera.selectedObject = null;
             InputLock.Set(false);
             focusNextFrame = false;
+            waitForQuietKeys = false;
             root.SetActive(false);
             blockUntilFrame = Time.frameCount + 1;
         }
@@ -147,12 +159,25 @@ namespace ModSettingsSearch
             InputLock.Set(false);
         }
 
+        // same path as the X button: empty the box, reset the list, keep focus
+        private static void Clear()
+        {
+            input.value = string.Empty;
+            Refilter();
+            focusNextFrame = true;
+        }
+
         private static void UpdateOpen()
         {
             // set by the X button, so the box keeps focus after clearing
             if (focusNextFrame)
             {
+                // wait out the key that opened the popup (e.g. F from CTRL+F) so it isn't typed into the box
+                if (waitForQuietKeys && (!string.IsNullOrEmpty(Input.inputString)
+                    || (Input.anyKeyDown && !Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1))))
+                    return;
                 focusNextFrame = false;
+                waitForQuietKeys = false;
                 Focus();
             }
 
@@ -172,6 +197,12 @@ namespace ModSettingsSearch
             bool typing = IsTyping;
             InputLock.Set(typing);
             NguiFactory.SyncPlaceholderFontSize(input);
+
+            if (typing && (KeyBlock.Held(KeyCode.LeftShift) || KeyBlock.Held(KeyCode.RightShift)) && KeyBlock.Down(KeyCode.Backspace))
+            {
+                Clear();
+                return;
+            }
 
             // Rewired is off while typing, so read the keyboard directly there
             if (KeyBlock.Down(KeyCode.Escape) || (!typing && InputManager.GetEscapePressed(panel)))
@@ -371,17 +402,27 @@ namespace ModSettingsSearch
         // ClampContent just cuts the text off mid-letter, so end long names with "..." instead
         private static void SetClipped(UILabel label, string text)
         {
-            label.text = text;
-            if (label.Wrap(text, out string fit) || string.IsNullOrEmpty(fit))
-                return;
-            string cut = fit.TrimEnd();
-            while (cut.Length > 1)
+            if (clipped.TryGetValue(text, out string shown))
             {
-                cut = cut.Substring(0, cut.Length - 1).TrimEnd();
-                if (label.Wrap(cut + "...", out _))
-                    break;
+                label.text = shown;
+                return;
             }
-            label.text = cut + "...";
+
+            label.text = text;
+            shown = text;
+            if (!label.Wrap(text, out string fit) && !string.IsNullOrEmpty(fit))
+            {
+                string cut = fit.TrimEnd();
+                while (cut.Length > 1)
+                {
+                    cut = cut.Substring(0, cut.Length - 1).TrimEnd();
+                    if (label.Wrap(cut + "...", out _))
+                        break;
+                }
+                shown = cut + "...";
+                label.text = shown;
+            }
+            clipped[text] = shown;
         }
 
         private static void Pick(int index)
@@ -395,22 +436,21 @@ namespace ModSettingsSearch
             ModSettingsAccess.SelectMod(selector, mod);
         }
 
-        private static void Build()
+        private static void BuildPopup()
         {
             Transform content = selector.transform.parent;
-            UILabel font = NguiFactory.FindFontSource(selector.m_LableValue, tab.transform);
-            UISprite box = selector.transform.Find("Console_Background")?.GetComponent<UISprite>();
+            Transform box = selector.transform.Find("Console_Background");
 
             rowBgs.Clear();
             rowLabels.Clear();
-            BuildSearchButton(content, font, box);
+            clipped.Clear();
 
             int listTop = -117;
             int height = -listTop + (VisibleRows - 1) * RowHeight + 17 + 48;
             float top = height * 0.5f;
 
             // fallback spot under the mod picker; Place() centres it on the screen when it opens
-            Vector3 anchor = content.InverseTransformPoint(box != null ? box.transform.position : selector.transform.position);
+            Vector3 anchor = content.InverseTransformPoint((box ?? selector.transform).position);
             popupHeight = height;
             UIPanel popupPanel = NGUITools.AddChild<UIPanel>(content.gameObject);
             popupPanel.depth = 1000;
@@ -445,28 +485,27 @@ namespace ModSettingsSearch
             inputFrame.transform.localPosition = new Vector3(0f, 0f, 1f);
             UITexture separator = NguiFactory.CreateSolid("Separator", r, FrameColor, Width - 40, 2, 4);
             separator.transform.localPosition = new Vector3(0f, top - 96f, 0f);
-            NguiFactory.AddListener(clearButton, () =>
+            NguiFactory.AddListener(clearButton, Clear, null);
+
+            // every row shares one click and one hover handler, since each conversion to an Il2Cpp delegate is costly
+            var onRowClick = NguiFactory.ClickDelegate(go => Pick(scrollOffset + RowOf(go)));
+            var onRowHover = NguiFactory.HoverDelegate((go, hovered) =>
             {
-                input.value = string.Empty;
-                Refilter();
-                focusNextFrame = true;
-            }, null);
+                int index = scrollOffset + RowOf(go);
+                if (hovered && index < matches.Count && highlight != index)
+                {
+                    highlight = index;
+                    Redraw();
+                }
+            });
 
             int rowWidth = Width - 56;
             for (int i = 0; i < VisibleRows; i++)
             {
-                int row = i;
                 UITexture rowBg = NguiFactory.CreateSolid("Row" + i, r, RowColor, rowWidth, RowHeight - 4, 5);
                 rowBg.transform.localPosition = new Vector3(-8f, top + listTop - i * RowHeight, 0f);
                 NguiFactory.AddCollider(rowBg.gameObject, rowWidth, RowHeight - 4);
-                NguiFactory.AddListener(rowBg.gameObject, () => Pick(scrollOffset + row), hovered =>
-                {
-                    if (hovered && scrollOffset + row < matches.Count && highlight != scrollOffset + row)
-                    {
-                        highlight = scrollOffset + row;
-                        Redraw();
-                    }
-                });
+                NguiFactory.SetListener(rowBg.gameObject, onRowClick, onRowHover);
 
                 UILabel label = NguiFactory.CreateLabel("Label", rowBg.transform, font, 16, NguiFactory.TextColor, UIWidget.Pivot.Left, rowWidth - 24, 6);
                 label.transform.localPosition = new Vector3(-rowWidth * 0.5f + 12f, 0f, 0f);
@@ -497,10 +536,22 @@ namespace ModSettingsSearch
             root.SetActive(false);
         }
 
-        private static void BuildSearchButton(Transform content, UILabel font, UISprite box)
+        // rows that aren't in use are inactive and get no events, so this always finds one
+        private static int RowOf(GameObject go)
+        {
+            for (int i = 0; i < rowBgs.Count; i++)
+                if (rowBgs[i].gameObject == go)
+                    return i;
+            return -1;
+        }
+
+        private static void BuildSearchButton()
         {
             const int w = 110, h = 36;
+            Transform content = selector.transform.parent;
+            UISprite box = selector.transform.Find("Console_Background")?.GetComponent<UISprite>();
             Transform increase = selector.transform.Find("Button_Increase");
+            font = NguiFactory.FindFontSource(selector.m_LableValue, tab.transform);
 
             searchButton = new GameObject("ModSettingsSearchButton");
             searchButton.transform.SetParent(content, false);

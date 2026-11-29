@@ -14,6 +14,7 @@ namespace ModSettingsSearch
 
         public override void OnInitializeMelon()
         {
+            Settings.OnLoad();
             KeyBlock.Apply(HarmonyInstance);
             if (ModSettingsAccess.GuiType == null)
                 MelonLogger.Warning("ModSettings.ModSettingsGUI not found, Esc and arrow keys may leak through the popup.");

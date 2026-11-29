@@ -73,7 +73,8 @@ namespace ModSettingsSearch
 
             if (tab.activeInHierarchy)
             {
-                SearchPopup.RequestOpen();
+                if (Settings.CtrlFOpensSearch)
+                    SearchPopup.RequestOpen();
                 deadline = -1;
             }
             else if (!tabClicked)
