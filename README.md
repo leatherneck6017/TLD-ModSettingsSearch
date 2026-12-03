@@ -1,5 +1,8 @@
 # Mod Settings Search
 
+[![Total Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ModSettingsSearch/total.svg?label=total%20downloads)](https://github.com/leatherneck6017/TLD-ModSettingsSearch/releases)
+[![Latest Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ModSettingsSearch/latest/total.svg?label=latest%20downloads)](https://github.com/leatherneck6017/TLD-ModSettingsSearch/releases/latest)
+
 Got so many mods that finding one in MOD SETTINGS takes a dozen arrow clicks? Mod Settings Search is here to help!
 
 Mod Settings Search is a mod for The Long Dark that adds a search to the MOD SETTINGS screen. Click **SEARCH** next to the mod picker, type a few letters, and pick the mod from the list to jump straight to its settings page.
