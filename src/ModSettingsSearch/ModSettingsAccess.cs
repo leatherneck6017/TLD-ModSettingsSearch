@@ -12,6 +12,10 @@ namespace ModSettingsSearch
         private static readonly FieldInfo selectedIndex = GuiType?.GetField("selectedIndex", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly MethodInfo getGui = GuiType != null ? typeof(Component).GetMethod("GetComponent", System.Type.EmptyTypes)?.MakeGenericMethod(GuiType) : null;
 
+        private static readonly FieldInfo pagesByMod = typeof(ModSettings.ModSettingsBase).Assembly.GetType("ModSettings.ModSettingsMenu")?.GetField("settingsByModName", BindingFlags.Static | BindingFlags.NonPublic);
+        private static readonly FieldInfo currentTab = GuiType?.GetField("currentTab", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly FieldInfo scrollSlider = GuiType?.GetField("scrollBarSlider", BindingFlags.Instance | BindingFlags.NonPublic);
+
         // the tab ModSettings clones from the Quality tab; the mod picker is the old Quality combo box
         internal static GameObject GetTab(Panel_OptionsMenu panel) => panel.transform.Find("Pages/ModSettings")?.gameObject;
 
@@ -54,6 +58,32 @@ namespace ModSettingsSearch
                 return;
             selector.value = mod;
             EventDelegate.Execute(selector.onChange);
+        }
+
+        // every settings page ModSettings registered, by mod name (null if ModSettings changes)
+        internal static SortedDictionary<string, List<ModSettings.ModSettingsBase>> GetPages() =>
+            pagesByMod?.GetValue(null) as SortedDictionary<string, List<ModSettings.ModSettingsBase>>;
+
+        // Highlights a row on the open mod page and scrolls it into view, the way arrow-key navigation would.
+        // item is the row's index in the page's menu items (0 is the mod picker). The page lays out a frame
+        // or two after it's selected, so this is safe to repeat until it sticks.
+        internal static void ShowSetting(GameObject tab, int item)
+        {
+            if (selectedIndex == null || getGui == null || currentTab == null || scrollSlider == null)
+                return;
+            object gui = getGui.Invoke(tab.transform, null);
+            object page = currentTab.GetValue(gui);
+            var items = (Il2CppSystem.Collections.Generic.List<GameObject>)page.GetType().GetField("menuItems", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(page);
+            if (item >= items.Count)
+                return;
+
+            selectedIndex.SetValue(gui, item);
+
+            // same maths as ModSettings' own scroll-into-view, but leaving a row of context above
+            float y = -items[item].transform.localPosition.y;
+            float range = (float)page.GetType().GetField("scrollBarHeight", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(page);
+            if (y > 0f && range > 0f)
+                ((UISlider)scrollSlider.GetValue(gui)).value = Mathf.Clamp01((y - 66f) / range);
         }
     }
 }

@@ -5,7 +5,7 @@
 
 Got so many mods that finding one in MOD SETTINGS takes a dozen arrow clicks? Mod Settings Search is here to help!
 
-Mod Settings Search is a mod for The Long Dark that adds a search to the MOD SETTINGS screen. Click **SEARCH** next to the mod picker, type a few letters, and pick the mod from the list to jump straight to its settings page.
+Mod Settings Search is a mod for The Long Dark that adds a search to the MOD SETTINGS screen. Click **SEARCH** next to the mod picker, type a few letters, and pick a mod, or a single setting, from the list to jump straight to it.
 
 ![Mod Settings Search popup](imgs/ModSettingsSearchPopup.jpg)
 
@@ -15,6 +15,8 @@ Mod Settings Search is a mod for The Long Dark that adds a search to the MOD SET
 - A popup with a search box and a scrollable list of every mod that has a settings page (mods whose settings are all hidden are left out, the same as in the picker).
 - The list is in the same order as the mod picker and opens with the list active, so arrow keys and Enter work straight away. Press Tab or click the search box to type.
 - The list narrows as you type. Names that start with your text come first, and spaces are ignored, so `itemweight` finds "Item Weight Tweaker".
+- It finds individual settings too. Type `weight` and every setting with "weight" in its name or description shows up, with the mod it belongs to beside it. Pick one and you land on that mod's page with the setting highlighted and scrolled into view.
+- Setting searches ignore spaces and punctuation, and every word you type has to match somewhere, so `food weight` finds SCALE FOOD WEIGHT. Names that start with your text come first, then names that contain it, then descriptions.
 - The page you are on is shown in gold, and the list starts on it.
 - Choosing a mod switches pages through the normal mod picker, so ModSettings behaves exactly as if you had clicked the arrows.
 - Game and mod hotkeys are switched off while the popup is open, so typing a letter won't also trigger another mod's keybind.
@@ -28,7 +30,7 @@ Mod Settings Search is a mod for The Long Dark that adds a search to the MOD SET
 | Open the search | Click **SEARCH**, press Enter on the mod picker row, or press CTRL+F (also works from the main menu, the pause menu and any OPTIONS tab, and takes you straight to MOD SETTINGS). Turn off CTRL+F OPENS SEARCH BOX if you only want CTRL+F to open MOD SETTINGS, without the popup | Press A on the mod picker row |
 | Filter the list | Press Tab or click the search box, then type (the popup opens with the list active, not the box, unless you turn on AUTO-FOCUS SEARCH BOX) | - |
 | Move through the list | Up/Down, Page Up/Page Down, mouse wheel, drag the scroll bar or click above/below it | D-pad / left stick |
-| Open the highlighted mod | Enter, or click a name | A |
+| Open the highlighted mod or setting | Enter, or click a row | A |
 | Switch between the search box and the list | Tab | - |
 | Clear the search | Click the **X** in the search box, or press SHIFT+BACKSPACE while the box is focused | - |
 | Close the popup | Esc, or click outside it | B |
@@ -39,6 +41,8 @@ In-game, open OPTIONS > MOD SETTINGS > MOD SETTINGS SEARCH:
 
 - **CTRL+F OPENS SEARCH BOX** (default on): CTRL+F takes you to OPTIONS > MOD SETTINGS and opens the search popup. Turn this off if you only want CTRL+F to open MOD SETTINGS, without the popup. The SEARCH button and Enter on the mod picker row still work either way.
 - **AUTO-FOCUS SEARCH BOX** (default off): when the search popup opens, the search box is focused so you can type right away. Leave this off if you want the list active first, and press Tab or click the box to type.
+- **SEARCH SETTINGS** (default on): the search also finds individual settings in every mod, not just mod names. Turn this off if you only want to search by mod name.
+- **SEARCH DESCRIPTIONS** (default on): setting searches look at each setting's description as well as its name. This only matters while SEARCH SETTINGS is on.
 
 These are saved by ModSettings in `UserData/ModSettingsSearch/ModSettingsSearch.json`, and a change applies the next time you press CTRL+F or open the search popup, with no restart.
 

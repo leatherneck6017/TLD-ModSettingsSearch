@@ -8,7 +8,7 @@ namespace ModSettingsSearch
         private const int Width = 530;
         private const int RowHeight = 34;
         private const int VisibleRows = 10;
-        private const string Placeholder = "Type part of a mod name";
+        private const int SubWidth = 170;
 
         private static readonly Color RowColor = new Color(0.12f, 0.13f, 0.13f, 1f);
         private static readonly Color RowStripe = new Color(0.16f, 0.17f, 0.17f, 1f);
@@ -27,16 +27,33 @@ namespace ModSettingsSearch
         private static UIInput input;
         private static GameObject clearButton;
         private static UILabel countLabel;
+        private static UILabel titleLabel;
         private static UIWidget scrollThumb;
         private static UIWidget shade;
         private static int popupHeight;
         private static readonly List<UIWidget> rowBgs = new();
         private static readonly List<UILabel> rowLabels = new();
-        // label.Wrap is slow, and the row width never changes, so each name is only clipped once
+        private static readonly List<UILabel> rowSubLabels = new();
+        // label.Wrap is slow, so each name is only clipped once per label width
         private static readonly Dictionary<string, string> clipped = new();
 
+        // Item is -1 for a mod's page, otherwise the setting's row on that page
+        private sealed class Hit
+        {
+            internal readonly string Mod, Text;
+            internal readonly int Item;
+
+            internal Hit(string mod, string text, int item)
+            {
+                Mod = mod;
+                Text = text;
+                Item = item;
+            }
+        }
+
         private static List<string> allMods = new();
-        private static readonly List<string> matches = new();
+        private static List<SettingEntry> allSettings = new();
+        private static readonly List<Hit> matches = new();
         private static string lastQuery;
         private static int highlight;
         private static int scrollOffset;
@@ -47,6 +64,8 @@ namespace ModSettingsSearch
         private static bool waitForQuietKeys;
         private static bool openRequested;
         private static float grabOffset;
+        private static int jumpItem = -1;
+        private static int jumpFrames;
 
         internal static bool IsOpen => root != null && root.activeSelf;
 
@@ -79,6 +98,7 @@ namespace ModSettingsSearch
                     Close();
                 tabShownFrame = -1;
                 openRequested = false;
+                jumpItem = -1;
                 return;
             }
 
@@ -92,6 +112,18 @@ namespace ModSettingsSearch
                 UpdateOpen();
             else
                 CheckOpenKeys();
+
+            ApplyJump();
+        }
+
+        // after picking a setting: the page needs a frame or two to lay out, so keep nudging it for a few
+        private static void ApplyJump()
+        {
+            if (jumpItem < 0 || BlocksMenuInput)
+                return;
+            ModSettingsAccess.ShowSetting(tab, jumpItem);
+            if (--jumpFrames <= 0)
+                jumpItem = -1;
         }
 
         private static void CheckOpenKeys()
@@ -127,6 +159,9 @@ namespace ModSettingsSearch
             }
 
             allMods = ModSettingsAccess.GetModNames(selector);
+            allSettings = Settings.SearchSettings ? SettingIndex.Build(allMods) : new();
+            titleLabel.text = Settings.SearchSettings ? "Find a mod or setting" : "Find a mod page";
+            input.defaultText = PlaceholderText;
             root.SetActive(true);
             Place();
             panel.m_OptionDescriptionLabel.gameObject.SetActive(false);
@@ -325,29 +360,51 @@ namespace ModSettingsSearch
             matches.Clear();
             if (query.Length == 0)
             {
-                matches.AddRange(allMods);
+                foreach (string mod in allMods)
+                    matches.Add(new Hit(mod, mod, -1));
             }
             else
             {
                 // names that start with the query first, then any other match, both in ModSettings' order
-                var rest = new List<string>();
+                var rest = new List<Hit>();
                 foreach (string mod in allMods)
                 {
                     string modSquashed = mod.Replace(" ", "");
                     if (mod.StartsWith(query, StringComparison.OrdinalIgnoreCase) || modSquashed.StartsWith(squashed, StringComparison.OrdinalIgnoreCase))
-                        matches.Add(mod);
+                        matches.Add(new Hit(mod, mod, -1));
                     else if (mod.Contains(query, StringComparison.OrdinalIgnoreCase) || modSquashed.Contains(squashed, StringComparison.OrdinalIgnoreCase))
-                        rest.Add(mod);
+                        rest.Add(new Hit(mod, mod, -1));
                 }
                 matches.AddRange(rest);
+                AddSettingHits(query);
             }
 
-            highlight = query.Length == 0 ? Mathf.Max(0, matches.IndexOf(selector.value)) : 0;
+            highlight = query.Length == 0 ? Mathf.Max(0, matches.FindIndex(h => h.Mod == selector.value)) : 0;
             scrollOffset = 0;
             KeepHighlightVisible();
             clearButton.SetActive(lastQuery.Length > 0);
             Redraw();
         }
+
+        // best matches first, ties stay in ModSettings' order (OrderBy is stable)
+        private static void AddSettingHits(string query)
+        {
+            string[] words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(SettingIndex.Key).Where(w => w.Length > 0).ToArray();
+            if (words.Length == 0)
+                return;
+
+            var scored = new List<(SettingEntry entry, int score)>();
+            foreach (SettingEntry entry in allSettings)
+            {
+                int score = SettingIndex.Score(entry, words, Settings.SearchDescriptions);
+                if (score >= 0)
+                    scored.Add((entry, score));
+            }
+            foreach (var (entry, _) in scored.OrderBy(x => x.score))
+                matches.Add(new Hit(entry.Mod, entry.Name, entry.Item));
+        }
+
+        private static string PlaceholderText => Settings.SearchSettings ? "Type a mod or setting name" : "Type part of a mod name";
 
         private static void KeepHighlightVisible()
         {
@@ -371,20 +428,34 @@ namespace ModSettingsSearch
                 {
                     if (i == 0 && matches.Count == 0)
                     {
-                        rowLabels[0].text = "No matching mods";
+                        rowLabels[0].text = Settings.SearchSettings ? "No matching mods or settings" : "No matching mods";
                         rowLabels[0].color = NguiFactory.DimTextColor;
                         rowBgs[0].color = RowColor;
+                        rowSubLabels[0].text = string.Empty;
                     }
                     continue;
                 }
 
-                SetClipped(rowLabels[i], matches[index]);
-                rowLabels[i].color = matches[index] == current ? CurrentModColor : NguiFactory.TextColor;
+                Hit hit = matches[index];
+                bool setting = hit.Item >= 0;
+                // a setting row shares its width with the mod it belongs to, shown dimmed on the right
+                int labelWidth = Width - 56 - 24 - (setting ? SubWidth + 10 : 0);
+                if (rowLabels[i].width != labelWidth)
+                    rowLabels[i].width = labelWidth;
+                SetClipped(rowLabels[i], hit.Text);
+                if (setting)
+                    SetClipped(rowSubLabels[i], hit.Mod);
+                else
+                    rowSubLabels[i].text = string.Empty;
+                rowLabels[i].color = !setting && hit.Mod == current ? CurrentModColor : NguiFactory.TextColor;
                 // by visible row: the first row under the search box is plain, stripes start on the second
                 rowBgs[i].color = index == highlight ? RowHighlight : i % 2 == 1 ? RowStripe : RowColor;
             }
 
-            countLabel.text = matches.Count == allMods.Count ? $"{allMods.Count} mods" : $"{matches.Count} of {allMods.Count}";
+            if (Settings.SearchSettings && lastQuery.Trim().Length > 0)
+                countLabel.text = matches.Count == 1 ? "1 result" : $"{matches.Count} results";
+            else
+                countLabel.text = matches.Count == allMods.Count ? $"{allMods.Count} mods" : $"{matches.Count} of {allMods.Count}";
 
             bool scrolls = matches.Count > VisibleRows;
             scrollThumb.transform.parent.gameObject.SetActive(scrolls);
@@ -402,7 +473,8 @@ namespace ModSettingsSearch
         // ClampContent just cuts the text off mid-letter, so end long names with "..." instead
         private static void SetClipped(UILabel label, string text)
         {
-            if (clipped.TryGetValue(text, out string shown))
+            string key = label.width + "|" + text;
+            if (clipped.TryGetValue(key, out string shown))
             {
                 label.text = shown;
                 return;
@@ -422,7 +494,7 @@ namespace ModSettingsSearch
                 shown = cut + "...";
                 label.text = shown;
             }
-            clipped[text] = shown;
+            clipped[key] = shown;
         }
 
         private static void Pick(int index)
@@ -430,10 +502,15 @@ namespace ModSettingsSearch
             if (index < 0 || index >= matches.Count)
                 return;
 
-            string mod = matches[index];
+            Hit hit = matches[index];
             Close();
             GameAudioManager.PlayGUIButtonClick();
-            ModSettingsAccess.SelectMod(selector, mod);
+            ModSettingsAccess.SelectMod(selector, hit.Mod);
+            if (hit.Item >= 0)
+            {
+                jumpItem = hit.Item;
+                jumpFrames = 6;
+            }
         }
 
         private static void BuildPopup()
@@ -443,6 +520,7 @@ namespace ModSettingsSearch
 
             rowBgs.Clear();
             rowLabels.Clear();
+            rowSubLabels.Clear();
             clipped.Clear();
 
             int listTop = -117;
@@ -471,14 +549,14 @@ namespace ModSettingsSearch
             UITexture header = NguiFactory.CreateSolid("Header", r, new Color(0.14f, 0.15f, 0.15f, 1f), Width, 46, 3);
             header.transform.localPosition = new Vector3(0f, top - 23f, 0f);
 
-            UILabel title = NguiFactory.CreateLabel("Title", r, font, 18, NguiFactory.TextColor, UIWidget.Pivot.Left, 300, 10);
-            title.transform.localPosition = new Vector3(-Width * 0.5f + 20f, top - 24f, 0f);
-            title.text = "Find a mod page";
+            titleLabel = NguiFactory.CreateLabel("Title", r, font, 18, NguiFactory.TextColor, UIWidget.Pivot.Left, 300, 10);
+            titleLabel.transform.localPosition = new Vector3(-Width * 0.5f + 20f, top - 24f, 0f);
+            titleLabel.text = "Find a mod page";
 
             countLabel = NguiFactory.CreateLabel("Count", r, font, 13, NguiFactory.DimTextColor, UIWidget.Pivot.Right, 160, 10);
             countLabel.transform.localPosition = new Vector3(Width * 0.5f - 20f, top - 24f, 0f);
 
-            input = NguiFactory.CreateSearchInput(r, font, new Color(0.24f, 0.26f, 0.26f, 1f), Width - 40, 36, Placeholder, out clearButton);
+            input = NguiFactory.CreateSearchInput(r, font, new Color(0.24f, 0.26f, 0.26f, 1f), Width - 40, 36, PlaceholderText, out clearButton);
             input.transform.localPosition = new Vector3(0f, top - 70f, -20f);
             // framed and lighter than the rows so it reads as an input, not another list entry
             UITexture inputFrame = NguiFactory.CreateSolid("SearchFrame", input.transform, new Color(0.7f, 0.72f, 0.72f, 1f), Width - 36, 40, 497);
@@ -510,8 +588,12 @@ namespace ModSettingsSearch
                 UILabel label = NguiFactory.CreateLabel("Label", rowBg.transform, font, 16, NguiFactory.TextColor, UIWidget.Pivot.Left, rowWidth - 24, 6);
                 label.transform.localPosition = new Vector3(-rowWidth * 0.5f + 12f, 0f, 0f);
 
+                UILabel sub = NguiFactory.CreateLabel("Mod", rowBg.transform, font, 13, NguiFactory.DimTextColor, UIWidget.Pivot.Right, SubWidth, 6);
+                sub.transform.localPosition = new Vector3(rowWidth * 0.5f - 12f, 0f, 0f);
+
                 rowBgs.Add(rowBg);
                 rowLabels.Add(label);
+                rowSubLabels.Add(sub);
             }
 
             int trackHeight = VisibleRows * RowHeight;
