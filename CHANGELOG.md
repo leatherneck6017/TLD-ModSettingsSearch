@@ -4,9 +4,15 @@ All notable changes to **Mod Settings Search** will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- The search now finds individual settings too, in every mod, not just mod names. Type `weight` and you get the mods that have a matching setting, listed by setting with the mod's name beside it. Picking one switches to that mod's page, highlights the setting and scrolls it into view.
+- Setting searches match the setting's name, its description, and the section it sits under. Spaces and punctuation are ignored, and every word you type has to match somewhere, so `food weight` finds SCALE FOOD WEIGHT.
+- Two new toggles on the MOD SETTINGS SEARCH page: **SEARCH SETTINGS** (default on) and **SEARCH DESCRIPTIONS** (default on). Turn SEARCH SETTINGS off to get the old mod-names-only search back.
+
 ### Changed
 
-- Settings file now lives in `Mods/ModSettingsSearch/` (your existing settings are moved automatically).
+- Your settings now live in `Mods/ModSettingsSearch/ModSettingsSearch.json`, next to the DLL. If you still have an older `Mods/ModSettingsSearch.json`, it's moved into the folder automatically.
 
 ## [1.0.1] - 29-Nov-26
 

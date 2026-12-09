@@ -19,6 +19,14 @@ namespace ModSettingsSearch
         [Name("Auto-Focus Search Box")]
         [Description("When the search popup opens, the search box is focused so you can type right away. Turn this off if you want the list active first.")]
         public bool autoFocus = false;
+
+        [Name("Search Settings")]
+        [Description("The search box also finds individual settings in every mod, not just mod names. Pick one to jump straight to it. Takes effect the next time you open the search box.")]
+        public bool searchSettings = true;
+
+        [Name("Search Descriptions")]
+        [Description("Setting searches also look at each setting's description, not just its name. Only matters while Search Settings is on.")]
+        public bool searchDescriptions = true;
     }
 
     internal static class Settings
@@ -28,6 +36,8 @@ namespace ModSettingsSearch
         // default true if the page hasn't loaded yet, matching the in-game default
         internal static bool CtrlFOpensSearch => Page == null || Page.ctrlFOpensSearch;
         internal static bool AutoFocus => Page != null && Page.autoFocus;
+        internal static bool SearchSettings => Page == null || Page.searchSettings;
+        internal static bool SearchDescriptions => Page == null || Page.searchDescriptions;
 
         internal static void OnLoad()
         {
