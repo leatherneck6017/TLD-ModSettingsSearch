@@ -2,7 +2,7 @@
 
 All notable changes to **Mod Settings Search** will be documented in this file.
 
-## [Unreleased]
+## [1.1.0] - 08-Dec-26
 
 ### Added
 
