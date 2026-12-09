@@ -2,6 +2,12 @@
 
 All notable changes to **Mod Settings Search** will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- Settings file now lives in `Mods/ModSettingsSearch/` (your existing settings are moved automatically).
+
 ## [1.0.1] - 29-Nov-26
 
 ### Added

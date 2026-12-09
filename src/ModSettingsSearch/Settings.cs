@@ -1,16 +1,16 @@
+using System;
 using System.IO;
 using System.Reflection;
 using MelonLoader;
+using MelonLoader.Utils;
 using ModSettings;
 
 namespace ModSettingsSearch
 {
     internal sealed class ModSettingsSearchSettings : JsonModSettings
     {
-        public ModSettingsSearchSettings()
-            : base(Path.Combine("ModSettingsSearch", "ModSettingsSearch.json"))
-        {
-        }
+        // keep the json next to the dll in Mods/ModSettingsSearch instead of the Mods root
+        public ModSettingsSearchSettings() : base(Path.Combine("ModSettingsSearch", "ModSettingsSearch")) { }
 
         [Name("CTRL+F Opens Search Box")]
         [Description("CTRL+F takes you to OPTIONS > MOD SETTINGS and opens the search popup. Turn this off if you only want CTRL+F to open MOD SETTINGS, without the popup.")]
@@ -32,7 +32,24 @@ namespace ModSettingsSearch
         internal static void OnLoad()
         {
             RemoveLegacyPrefs();
-            Page = new ModSettingsSearchSettings();
+            string dir = Path.Combine(MelonEnvironment.ModsDirectory, "ModSettingsSearch");
+            string dest = Path.Combine(dir, "ModSettingsSearch.json");
+            string legacy = Path.Combine(MelonEnvironment.ModsDirectory, "ModSettingsSearch.json");
+            Directory.CreateDirectory(dir);
+            // move an older Mods/ModSettingsSearch.json into the folder if we haven't already
+            if (File.Exists(legacy) && !File.Exists(dest))
+                File.Move(legacy, dest);
+            try
+            {
+                Page = new ModSettingsSearchSettings();
+            }
+            catch (Exception e)
+            {
+                // an unreadable json would leave us with no settings, so start fresh
+                MelonLogger.Warning("Couldn't read ModSettingsSearch.json, resetting to defaults: " + e.GetBaseException().Message);
+                File.Delete(dest);
+                Page = new ModSettingsSearchSettings();
+            }
             Page.AddToModSettings("Mod Settings Search");
         }
 
