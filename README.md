@@ -44,7 +44,7 @@ In-game, open OPTIONS > MOD SETTINGS > MOD SETTINGS SEARCH:
 - **SEARCH SETTINGS** (default on): the search also finds individual settings in every mod, not just mod names. Turn this off if you only want to search by mod name.
 - **SEARCH DESCRIPTIONS** (default on): setting searches look at each setting's description as well as its name. This only matters while SEARCH SETTINGS is on.
 
-These are saved by ModSettings in `Mods/ModSettingsSearch/ModSettingsSearch.json`. If you still have an older `Mods/ModSettingsSearch.json`, it's moved there automatically. A change applies the next time you press CTRL+F or open the search popup, with no restart.
+These are saved by ModSettings in `Mods/ModSettingsSearch/ModSettingsSearch.json`. A change applies the next time you press CTRL+F or open the search popup, with no restart.
 
 ## Requirements
 

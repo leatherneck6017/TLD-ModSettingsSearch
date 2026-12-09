@@ -10,9 +10,9 @@ All notable changes to **Mod Settings Search** will be documented in this file.
 - Setting searches match the setting's name, its description, and the section it sits under. Spaces and punctuation are ignored, and every word you type has to match somewhere, so `food weight` finds SCALE FOOD WEIGHT.
 - Two new toggles on the MOD SETTINGS SEARCH page: **SEARCH SETTINGS** (default on) and **SEARCH DESCRIPTIONS** (default on). Turn SEARCH SETTINGS off to get the old mod-names-only search back.
 
-### Changed
+### Fixed
 
-- Your settings now live in `Mods/ModSettingsSearch/ModSettingsSearch.json`, next to the DLL. If you still have an older `Mods/ModSettingsSearch.json`, it's moved into the folder automatically.
+- If `Mods/ModSettingsSearch/ModSettingsSearch.json` gets corrupted, the mod now resets it to the defaults and logs a warning instead of losing its settings page.
 
 ## [1.0.1] - 29-Nov-26
 

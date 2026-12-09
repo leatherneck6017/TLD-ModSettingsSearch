@@ -9,8 +9,8 @@ namespace ModSettingsSearch
 {
     internal sealed class ModSettingsSearchSettings : JsonModSettings
     {
-        // keep the json next to the dll in Mods/ModSettingsSearch instead of the Mods root
-        public ModSettingsSearchSettings() : base(Path.Combine("ModSettingsSearch", "ModSettingsSearch")) { }
+        // next to the dll in Mods/ModSettingsSearch
+        public ModSettingsSearchSettings() : base(Path.Combine("ModSettingsSearch", "ModSettingsSearch.json")) { }
 
         [Name("CTRL+F Opens Search Box")]
         [Description("CTRL+F takes you to OPTIONS > MOD SETTINGS and opens the search popup. Turn this off if you only want CTRL+F to open MOD SETTINGS, without the popup.")]
@@ -42,13 +42,7 @@ namespace ModSettingsSearch
         internal static void OnLoad()
         {
             RemoveLegacyPrefs();
-            string dir = Path.Combine(MelonEnvironment.ModsDirectory, "ModSettingsSearch");
-            string dest = Path.Combine(dir, "ModSettingsSearch.json");
-            string legacy = Path.Combine(MelonEnvironment.ModsDirectory, "ModSettingsSearch.json");
-            Directory.CreateDirectory(dir);
-            // move an older Mods/ModSettingsSearch.json into the folder if we haven't already
-            if (File.Exists(legacy) && !File.Exists(dest))
-                File.Move(legacy, dest);
+            string dest = Path.Combine(MelonEnvironment.ModsDirectory, "ModSettingsSearch", "ModSettingsSearch.json");
             try
             {
                 Page = new ModSettingsSearchSettings();
