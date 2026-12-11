@@ -73,9 +73,7 @@ These are saved by ModSettings in `Mods/ModSettingsSearch/ModSettingsSearch.json
 
 - Hinterland Studio for creating this amazing game
 - DigitalzombieTLD for [ModSettings](https://github.com/DigitalzombieTLD/ModSettings), which this mod adds to
-- Other TLD modders for inspiration and reference materials
-- The TLD Modding Discord server for guidance, testing, and feedback
-- Modding Framework and Libraries: MelonLoader, Harmony (HarmonyLib), Il2CppInterop, and ModSettings
+- The TLD Modding Discord for feedback and guidance
 
 ## Building from Source
 
@@ -90,7 +88,7 @@ If you encounter any, please report them on the [GitHub Issues](https://github.c
 
 ## AI Disclaimer
 
-AI tools were consulted during the development of this mod as part of my learning process for exploring The Long Dark's IL2CPP APIs and troubleshooting. All code was tested and verified in-game.
+AI tools were used during development for research and troubleshooting. All code was reviewed and tested in-game.
 
 ## License
 
