@@ -4,6 +4,8 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/Solution Items/imgs/">
+    <File Path="imgs/ModSettingsSearch-thumbnail-4k.png" />
+    <File Path="imgs/ModSettingsSearch-thumbnail.png" />
     <File Path="imgs/ModSettingsSearchPopup.jpg" />
   </Folder>
   <Project Path="src/ModSettingsSearch/ModSettingsSearch.csproj" />
