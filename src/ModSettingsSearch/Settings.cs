@@ -43,6 +43,8 @@ namespace ModSettingsSearch
         {
             RemoveLegacyPrefs();
             string dest = Path.Combine(MelonEnvironment.ModsDirectory, "ModSettingsSearch", "ModSettingsSearch.json");
+            // ModSettings can't write the default file if the folder isn't there (e.g. the dll was dropped loose in Mods)
+            Directory.CreateDirectory(Path.GetDirectoryName(dest));
             try
             {
                 Page = new ModSettingsSearchSettings();
@@ -51,7 +53,8 @@ namespace ModSettingsSearch
             {
                 // an unreadable json would leave us with no settings, so start fresh
                 MelonLogger.Warning("Couldn't read ModSettingsSearch.json, resetting to defaults: " + e.GetBaseException().Message);
-                File.Delete(dest);
+                if (File.Exists(dest))
+                    File.Delete(dest);
                 Page = new ModSettingsSearchSettings();
             }
             Page.AddToModSettings("Mod Settings Search");
