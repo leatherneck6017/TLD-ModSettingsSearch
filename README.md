@@ -11,7 +11,7 @@ Mod Settings Search is a mod for The Long Dark that adds a search to the MOD SET
 
 ## Features
 
-- A **SEARCH** button next to the mod picker on OPTIONS > MOD SETTINGS, plus a Ctrl+F shortcut that works from the main menu, the pause menu and any OPTIONS tab.
+- A **SEARCH** button next to the mod picker on OPTIONS > MOD SETTINGS, plus a Ctrl+F shortcut that works from the main menu, the pause menu and any OPTIONS tab. You can also press Tab while on the MOD SETTINGS screen to open the search popup.
 - A popup with a search box and a scrollable list of every mod that has a settings page (mods whose settings are all hidden are left out, the same as in the picker).
 - The list is in the same order as the mod picker and opens with the list active, so arrow keys and Enter work straight away. Press Tab or click the search box to type.
 - The list narrows as you type. Names that start with your text come first, and spaces are ignored, so `itemweight` finds "Item Weight Tweaker".
@@ -27,7 +27,7 @@ Mod Settings Search is a mod for The Long Dark that adds a search to the MOD SET
 
 | Action | Keyboard / mouse | Controller |
 | --- | --- | --- |
-| Open the search | Click **SEARCH**, press Enter on the mod picker row, or press CTRL+F (also works from the main menu, the pause menu and any OPTIONS tab, and takes you straight to MOD SETTINGS). Turn off CTRL+F OPENS SEARCH BOX if you only want CTRL+F to open MOD SETTINGS, without the popup | Press A on the mod picker row |
+| Open the search | Click **SEARCH**, press Tab on the MOD SETTINGS screen, press Enter on the mod picker row, or press CTRL+F (also works from the main menu, the pause menu and any OPTIONS tab, and takes you straight to MOD SETTINGS). Turn off CTRL+F OPENS SEARCH BOX if you only want CTRL+F to open MOD SETTINGS, without the popup | Press A on the mod picker row |
 | Filter the list | Press Tab or click the search box, then type (the popup opens with the list active, not the box, unless you turn on AUTO-FOCUS SEARCH BOX) | - |
 | Move through the list | Up/Down, Page Up/Page Down, mouse wheel, drag the scroll bar or click above/below it | D-pad / left stick |
 | Open the highlighted mod or setting | Enter, or click a row | A |
@@ -81,10 +81,14 @@ These are saved by ModSettings in `Mods/ModSettingsSearch.json`. A change applie
 
 ## Building from Source
 
+<details><summary>Instructions</summary>
+
 1. Clone or open the project in Visual Studio / .NET SDK targeting `net6.0`.
 2. Update `TLDPath` in `src/ModSettingsSearch/ModSettingsSearch.csproj` to point to your The Long Dark installation directory (currently set to `E:\SteamLibrary\steamapps\common\TheLongDark`).
 3. Build the project so references from `$(TLDPath)\MelonLoader\net6\*.dll` and `$(TLDPath)\MelonLoader\Il2CppAssemblies\*.dll` resolve, along with `$(TLDPath)\Mods\ModSettings.dll`.
 4. On a successful build, `BuildActions.targets` copies `ModSettingsSearch.dll` directly into `Mods\` automatically.
+
+</details>
 
 ## Issues
 

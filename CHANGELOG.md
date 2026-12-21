@@ -2,6 +2,21 @@
 
 All notable changes to **Mod Settings Search** will be documented in this file.
 
+## [1.1.1] - 21-Dec-26
+
+### Added
+
+- Pressing Tab on the Mod Settings screen now opens the search popup when it's closed, so you can start a search from the keyboard instead of clicking SEARCH. This helps if you have the popup's auto-focus turned off and don't want to reach for the mouse. Tab still switches between the search box and the list once the popup is open. It won't open the popup while a text box is active or while a ModSettings keybind row is waiting for a key.
+
+### Changed
+
+- Switched to the loose `Mods/` layout: `ModSettingsSearch.dll` now goes directly in `Mods/`, with no `manifest.json`, and the settings are saved to `Mods/ModSettingsSearch.json`. On startup the mod moves your settings out of the old `Mods/ModSettingsSearch/` folder and removes that folder, usually over the next one or two launches. Deleting the old folder yourself is recommended, but not required.
+- The description of the CTRL+F OPENS SEARCH BOX setting now uses normal sentence case ("Ctrl+F takes you to Options > Mod Settings...") instead of all caps.
+
+### Fixed
+
+- If the settings file can't be read and doesn't exist, the mod no longer tries to delete it before resetting to the defaults.
+
 ## [1.1.0] - 08-Dec-26
 
 ### Added
