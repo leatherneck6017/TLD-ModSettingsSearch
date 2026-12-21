@@ -60,6 +60,9 @@ namespace ModSettingsSearch
 
         private static int tabShownFrame = -1;
         private static int blockUntilFrame = -1;
+        private static int tabOpenedFrame = -1;
+        // a keybind row that was waiting for a key last frame; it may already have taken this frame's Tab
+        private static bool rebindLastFrame;
         private static bool focusNextFrame;
         private static bool waitForQuietKeys;
         private static bool openRequested;
@@ -99,6 +102,7 @@ namespace ModSettingsSearch
                 tabShownFrame = -1;
                 openRequested = false;
                 jumpItem = -1;
+                rebindLastFrame = false;
                 return;
             }
 
@@ -112,6 +116,8 @@ namespace ModSettingsSearch
                 UpdateOpen();
             else
                 CheckOpenKeys();
+
+            rebindLastFrame = ModSettingsAccess.IsWaitingForKeybind(tab);
 
             ApplyJump();
         }
@@ -135,6 +141,16 @@ namespace ModSettingsSearch
             if (openRequested)
             {
                 openRequested = false;
+                Open();
+                return;
+            }
+
+            // Tab opens the popup from anywhere on the Mod Settings tab, unless a text field has focus
+            // or a keybind row is waiting for a key (Tab would be the key it takes)
+            if (Input.GetKeyDown(KeyCode.Tab) && UIInput.selection == null && !UICamera.inputHasFocus
+                && !rebindLastFrame && !ModSettingsAccess.IsWaitingForKeybind(tab))
+            {
+                tabOpenedFrame = Time.frameCount;
                 Open();
                 return;
             }
@@ -216,7 +232,8 @@ namespace ModSettingsSearch
                 Focus();
             }
 
-            if (KeyBlock.Down(KeyCode.Tab))
+            // the Tab that opened the popup mustn't also toggle focus
+            if (KeyBlock.Down(KeyCode.Tab) && Time.frameCount != tabOpenedFrame)
             {
                 if (IsTyping)
                 {

@@ -13,7 +13,7 @@ namespace ModSettingsSearch
         public ModSettingsSearchSettings() : base(Path.Combine("ModSettingsSearch", "ModSettingsSearch.json")) { }
 
         [Name("CTRL+F Opens Search Box")]
-        [Description("CTRL+F takes you to OPTIONS > MOD SETTINGS and opens the search popup. Turn this off if you only want CTRL+F to open MOD SETTINGS, without the popup.")]
+        [Description("Ctrl+F takes you to Options > Mod Settings and opens the search popup. Turn this off if you only want Ctrl+F to open Mod Settings, without the popup.")]
         public bool ctrlFOpensSearch = true;
 
         [Name("Auto-Focus Search Box")]

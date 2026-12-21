@@ -38,6 +38,30 @@ namespace ModSettingsSearch
             }
         }
 
+        private static readonly System.Type keybindingType = typeof(ModSettings.ModSettingsBase).Assembly.GetType("ModSettings.CustomKeybinding");
+
+        private static readonly FieldInfo searchingForKey = keybindingType?.GetField("searchingForKey", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        // true while one of ModSettings' keybind rows is waiting for the player to press a key
+        internal static bool IsWaitingForKeybind(GameObject tab)
+        {
+            if (tab == null || keybindingType == null || searchingForKey == null)
+                return false;
+            try
+            {
+                foreach (Component c in tab.GetComponentsInChildren(Il2CppInterop.Runtime.Il2CppType.From(keybindingType), false))
+                {
+                    if (c != null && searchingForKey.GetValue(c) is true)
+                        return true;
+                }
+            }
+            catch (System.Exception ex)
+            {
+                ModSettingsSearchMod.WarnOnce("keybind", "Could not check ModSettings keybind rows: " + ex.Message);
+            }
+            return false;
+        }
+
         // ModSettings already limits the picker's items to mods with a visible page and sorts them with
         // List<string>.Sort() on the Il2Cpp side (culture compare, so "[Tiny Tweaks]" comes first).
         // Copy that order as-is rather than sorting again.

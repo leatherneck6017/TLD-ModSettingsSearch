@@ -207,6 +207,8 @@ namespace ModSettingsSearch
             input.inputType = UIInput.InputType.Standard;
             input.validation = UIInput.Validation.None;
             input.hideInput = false;
+            // a cloned UIInput may point Tab at another widget; Tab is handled by the popup instead
+            input.selectOnTab = null;
 
             AddCollider(clone, width, height);
 
