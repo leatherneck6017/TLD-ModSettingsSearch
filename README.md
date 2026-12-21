@@ -44,7 +44,7 @@ In-game, open OPTIONS > MOD SETTINGS > MOD SETTINGS SEARCH:
 - **SEARCH SETTINGS** (default on): the search also finds individual settings in every mod, not just mod names. Turn this off if you only want to search by mod name.
 - **SEARCH DESCRIPTIONS** (default on): setting searches look at each setting's description as well as its name. This only matters while SEARCH SETTINGS is on.
 
-These are saved by ModSettings in `Mods/ModSettingsSearch/ModSettingsSearch.json`. A change applies the next time you press CTRL+F or open the search popup, with no restart.
+These are saved by ModSettings in `Mods/ModSettingsSearch.json`. A change applies the next time you press CTRL+F or open the search popup, with no restart.
 
 ## Requirements
 
@@ -54,20 +54,24 @@ These are saved by ModSettings in `Mods/ModSettingsSearch/ModSettingsSearch.json
 
 ## Installation
 
+<details><summary>Instructions</summary>
+
 1. Install MelonLoader v0.7.2 for The Long Dark if you have not already.
 2. Install ModSettings if you have not already.
-3. Copy the `ModSettingsSearch` folder into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`), so it looks like this:
+3. Put `ModSettingsSearch.dll` directly into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`). It doesn't need a subfolder or a `manifest.json`. The mod saves its settings to `Mods/ModSettingsSearch.json` the first time it runs, so it looks like this:
 
    ```
    TheLongDark
    └── Mods
-       └── ModSettingsSearch
-           ├── ModSettingsSearch.dll
-           └── manifest.json
+       ├── ModSettingsSearch.dll
+       └── ModSettingsSearch.json
    ```
 
-   MelonLoader only loads a mod in a subfolder when `manifest.json` is next to the DLL, so keep both files together.
 4. Launch the game.
+
+**Upgrading from an older version?** Earlier versions kept the mod in a `Mods/ModSettingsSearch/` folder. Put the new `ModSettingsSearch.dll` directly in `Mods` and leave the old folder where it is. The mod moves your settings to `Mods/ModSettingsSearch.json` and removes the old folder automatically, usually over the next one or two launches, because Windows keeps the old DLL locked while the game is running. Deleting the old `Mods/ModSettingsSearch/` folder yourself is recommended, but not required.
+
+</details>
 
 ## Credits
 
@@ -80,7 +84,7 @@ These are saved by ModSettings in `Mods/ModSettingsSearch/ModSettingsSearch.json
 1. Clone or open the project in Visual Studio / .NET SDK targeting `net6.0`.
 2. Update `TLDPath` in `src/ModSettingsSearch/ModSettingsSearch.csproj` to point to your The Long Dark installation directory (currently set to `E:\SteamLibrary\steamapps\common\TheLongDark`).
 3. Build the project so references from `$(TLDPath)\MelonLoader\net6\*.dll` and `$(TLDPath)\MelonLoader\Il2CppAssemblies\*.dll` resolve, along with `$(TLDPath)\Mods\ModSettings.dll`.
-4. On a successful build, `BuildActions.targets` copies `ModSettingsSearch.dll` and `manifest.json` into `Mods\ModSettingsSearch\` automatically.
+4. On a successful build, `BuildActions.targets` copies `ModSettingsSearch.dll` directly into `Mods\` automatically.
 
 ## Issues
 
